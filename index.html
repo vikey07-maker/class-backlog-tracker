@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Class Backlog Tracker</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+h1 { color: #38bdf8; }
+
+.progress-bg {
+  background: #334155;
+  height: 18px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+#progress {
+  background: #22c55e;
+  width: 0%;
+  height: 100%;
+  transition: 0.3s;
+}
+
+.stats {
+  font-size: 18px;
+  margin: 15px;
+}
+
+button {
+  background: #0ea5e9;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  margin: 8px;
+}
+
+.class-list {
+  text-align: left;
+  margin-top: 20px;
+}
+
+label {
+  display: block;
+  background: #334155;
+  padding: 12px;
+  margin: 7px 0;
+  border-radius: 8px;
+}
+
+input { transform: scale(1.2); margin-right: 10px; }
+
+.done {
+  color: #86efac;
+  text-decoration: line-through;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>📚 My Backlog Tracker</h1>
+<p>Complete your 50 missed classes!</p>
+
+<div class="stats">
+  <span id="completed">0</span> / 50 Classes Completed
+</div>
+
+<div class="progress-bg">
+  <div id="progress"></div>
+</div>
+
+<p id="percentage">0% Completed</p>
+
+<button onclick="completeTwo()">Complete Today's 2 Classes</button>
+<button onclick="resetTracker()">Reset Tracker</button>
+
+<div class="class-list" id="classList"></div>
+
+</div>
+
+<script>
+const totalClasses = 50;
+let completed = JSON.parse(
+  localStorage.getItem("backlogProgress") || "[]"
+);
+
+const classList = document.getElementById("classList");
+
+function saveProgress() {
+  localStorage.setItem(
+    "backlogProgress",
+    JSON.stringify(completed)
+  );
+}
+
+function render() {
+  classList.innerHTML = "";
+
+  for (let i = 1; i <= totalClasses; i++) {
+    const checked = completed.includes(i);
+
+    const label = document.createElement("label");
+    if (checked) label.classList.add("done");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = checked;
+
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        if (!completed.includes(i)) completed.push(i);
+      } else {
+        completed = completed.filter(n => n !== i);
+      }
+      saveProgress();
+      render();
+    });
+
+    label.appendChild(checkbox);
+    label.appendChild(
+      document.createTextNode("Class " + i)
+    );
+
+    classList.appendChild(label);
+  }
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = completed.length;
+  const percent = Math.round((count / totalClasses) * 100);
+
+  document.getElementById("completed").textContent = count;
+  document.getElementById("progress").style.width = percent + "%";
+  document.getElementById("percentage").textContent =
+    percent + "% Completed";
+}
+
+function completeTwo() {
+  let count = 0;
+
+  for (let i = 1; i <= totalClasses && count < 2; i++) {
+    if (!completed.includes(i)) {
+      completed.push(i);
+      count++;
+    }
+  }
+
+  saveProgress();
+  render();
+}
+
+function resetTracker() {
+  if (confirm("Are you sure you want to reset all progress?")) {
+    completed = [];
+    saveProgress();
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
