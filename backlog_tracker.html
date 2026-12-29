@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10233f">
+<title>50 Class Backlog Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1424;--panel:#14243a;--muted:#9fb0c8;--accent:#62d6a5;--blue:#75a9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#10233f,#09111f 65%);color:#f5f7fb;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:24px 16px 40px}.top{padding:14px 2px 18px}h1{font-size:27px;margin:0 0 6px}.sub{color:var(--muted);margin:0}
+.card{background:rgba(20,36,58,.96);border:1px solid #2b405e;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.big{font-size:30px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.track{height:12px;background:#263750;border-radius:20px;overflow:hidden;margin:12px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#62d6a5,#75a9ff);border-radius:20px;transition:width .2s}
+.small{font-size:13px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px}
+button{font:inherit;cursor:pointer}.day{border:1px solid #344b6b;background:#1b304b;color:#f5f7fb;border-radius:12px;padding:12px 4px;font-weight:700;min-height:48px}
+.day.done{background:#173d35;border-color:#328d70;color:#9bf0cb}.day:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.action{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:#09251c;font-weight:750}.secondary{background:#293d59;color:#f5f7fb}
+.plan{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid #2b405e}.plan:last-child{border:0}.hours{color:var(--blue);font-weight:700}
+.note{line-height:1.55;color:#d7e1ef}.footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>🎯 50 Class Backlog Tracker</h1>
+    <p class="sub">Roz 4 nayi classes + 2 purani classes ka target</p>
+  </header>
+  <section class="card">
+    <div class="row"><strong>Backlog progress</strong><span class="big" id="count">0/50</span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="row small"><span id="percent">0% complete</span><span id="left">50 classes baaki</span></div>
+    <div class="grid" id="grid" aria-label="50 class checklist"></div>
+    <div class="actions">
+      <button class="action" id="reset" type="button">Reset tracker</button>
+      <button class="action secondary" id="today" type="button">Aaj ki 2 classes mark karo</button>
+    </div>
+  </section>
+  <section class="card">
+    <strong>Daily study plan</strong>
+    <div class="plan"><span>Purani classes</span><span class="hours">2 hours</span></div>
+    <div class="plan"><span>Aaj ki 4 new classes</span><span class="hours">4 hours</span></div>
+    <p class="note">Target: roz 2 backlog classes complete karo. Is pace par 25 study days mein 50 classes cover ho sakti hain, agar naya backlog add na ho.</p>
+  </section>
+  <p class="footer">Progress isi browser/device par save hoti hai. Browser data clear karne par reset ho sakti hai.</p>
+</main>
+<script>
+const KEY='classBacklog50_v1';
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));}catch(e){}
+const grid=document.getElementById('grid');
+function save(){localStorage.setItem(KEY,JSON.stringify([...done]));render();}
+function render(){
+ grid.innerHTML='';
+ for(let i=1;i<=50;i++){
+  const b=document.createElement('button'); b.type='button'; b.className='day'+(done.has(i)?' done':'');
+  b.textContent=done.has(i)?'✓ '+i:i; b.setAttribute('aria-label',`Class ${i} ${done.has(i)?'completed':'not completed'}`);
+  b.addEventListener('click',()=>{done.has(i)?done.delete(i):done.add(i);save();});
+  grid.appendChild(b);
+ }
+ const n=done.size,p=Math.round(n/50*100);
+ document.getElementById('count').textContent=`${n}/50`;
+ document.getElementById('fill').style.width=p+'%';
+ document.getElementById('percent').textContent=p+'% complete';
+ document.getElementById('left').textContent=(50-n)+' classes baaki';
+}
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Saara progress reset karna hai?')){done.clear();save();}});
+document.getElementById('today').addEventListener('click',()=>{
+ let added=0; for(let i=1;i<=50&&added<2;i++){if(!done.has(i)){done.add(i);added++;}}
+ save();
+});
+render();
+</script>
+</body>
+</html>
